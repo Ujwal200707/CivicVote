@@ -15,12 +15,12 @@ export default function ResultsPage() {
   if (loading) return <Loading />
   const selectedElection = (elections || []).find((election) => String(election.id) === id)
   const administrativeView = user?.role === 'ADMIN'
-  return <><div className="page-heading"><div><span className="eyebrow">{administrativeView ? 'ADMINISTRATIVE REVIEW' : 'TRANSPARENCY'}</span><h1>{administrativeView ? 'Monitor election results' : 'Election results'}</h1><p>Results are calculated from persisted anonymous ballots and disclosed according to election rules.</p></div></div><Notice>{error}</Notice><label className="select-election">Choose an election<select value={id} onChange={(e) => { setId(e.target.value); if (e.target.value) setSearchParams({ electionId: e.target.value }); else setSearchParams({}) }}><option value="">Select election…</option>{(elections || []).map((e) => <option key={e.id} value={e.id}>{e.title} · {e.status}</option>)}</select></label>{selectedElection && <ResultChart id={id} election={selectedElection} />}</>
+  return <div className="results-page"><div className="page-heading"><div><span className="eyebrow">{administrativeView ? 'ADMINISTRATIVE REVIEW' : 'TRANSPARENCY'}</span><h1>{administrativeView ? 'Monitor election results' : 'Election results'}</h1><p>Results are calculated from persisted anonymous ballots and disclosed according to election rules.</p></div></div><Notice>{error}</Notice><label className="select-election">Choose an election<select value={id} onChange={(e) => { setId(e.target.value); if (e.target.value) setSearchParams({ electionId: e.target.value }); else setSearchParams({}) }}><option value="">Select election…</option>{(elections || []).map((e) => <option key={e.id} value={e.id}>{e.title} · {e.status === 'SCHEDULED' ? 'UPCOMING' : e.status}</option>)}</select></label>{selectedElection && <ResultChart id={id} election={selectedElection} />}</div>
 }
 function ResultChart({ id, election }) {
   const { user } = useAuth(); const { data, loading, error, reload } = useRequest(() => resultApi.get(id), [id]); const [publishing, setPublishing] = useState(false); const [publishError, setPublishError] = useState(''); const [publishedMessage, setPublishedMessage] = useState('')
   if (loading) return <Loading label="Loading published results…" />
-  if (error) return <section className="result-panel"><div><span className="eyebrow">RESULTS STATUS</span><h2>{election.title}</h2></div>{user?.role === 'ADMIN' && election.status === 'CLOSED' ? <><p className="muted">This election is closed. Publish its persisted ballot tally to make results available.</p><Notice>{publishError}</Notice><button className="button primary" disabled={publishing} onClick={async () => { setPublishing(true); setPublishError(''); try { await resultApi.publish(id); setPublishedMessage('Results published successfully.'); await reload() } catch (e) { setPublishError(e.response?.data?.detail || e.response?.data?.message || 'Unable to publish results.') } finally { setPublishing(false) } }}>{publishing ? 'Publishing…' : 'Publish results'}</button><Notice type="success">{publishedMessage}</Notice></> : <p className="muted">{user?.role === 'ADMIN' ? `Results stay hidden while voting is ${election.status?.toLowerCase()}.` : 'Results are not available yet. They will appear here after publication.'}</p>}</section>
+  if (error) return <section className="result-panel result-unpublished"><div><span className="eyebrow">RESULTS STATUS</span><h2>{election.title}</h2></div>{user?.role === 'ADMIN' && election.status === 'CLOSED' ? <><p className="muted">This election is closed. Publish its persisted ballot tally to make results available.</p><Notice>{publishError}</Notice><button className="button primary" disabled={publishing} onClick={async () => { setPublishing(true); setPublishError(''); try { await resultApi.publish(id); setPublishedMessage('Results published successfully.'); await reload() } catch (e) { setPublishError(e.response?.data?.detail || e.response?.data?.message || 'Unable to publish results.') } finally { setPublishing(false) } }}>{publishing ? 'Publishing…' : 'Publish results'}</button><Notice type="success">{publishedMessage}</Notice></> : <p className="muted">{user?.role === 'ADMIN' ? `Results stay hidden while voting is ${election.status?.toLowerCase()}.` : 'Results are not available yet. They will appear here after publication.'}</p>}</section>
   const rows = data?.candidates || []
   const winnerRows = rows.filter((row) => data.winners?.includes(row.candidateId))
   const winnerNames = winnerRows.map((row) => row.candidateName)
@@ -29,5 +29,20 @@ function ResultChart({ id, election }) {
     : winnerRows[0]?.candidateId === NOTA_CANDIDATE_ID
       ? 'NOTA received the most votes; no listed candidate was selected.'
       : winnerNames.length ? `Winner: ${winnerNames.join(', ')}` : ''
-  return <section className="result-panel"><div><span className="eyebrow">OFFICIAL TALLY</span><h2>{data.electionTitle || 'Election results'}</h2><p className="muted">{data.totalVotes} ballots counted</p>{winnerLabel && <p className="result-winner">{winnerLabel}</p>}</div>{rows.length ? <div className="chart-wrap"><ResponsiveContainer width="100%" height={320}><BarChart data={rows}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="candidateName" /><YAxis allowDecimals={false} /><Tooltip /><Bar dataKey="votes" fill="#138a83" radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer></div> : <div className="empty-state">No votes have been cast.</div>}<div className="result-list">{rows.map((row) => <div key={row.candidateId}><span>{row.candidateName}</span><strong>{row.votes} · {Number(row.percentage).toFixed(1)}%</strong></div>)}</div></section>
+  return <section className="result-panel published-results">
+    <div className="result-heading">
+      <div><span className="eyebrow">OFFICIAL TALLY</span><h2>{data.electionTitle || 'Election results'}</h2>{winnerLabel && <p className="result-winner">{winnerLabel}</p>}</div>
+      <div className="result-total"><span>Ballots counted</span><strong>{data.totalVotes}</strong></div>
+    </div>
+    {rows.length ? <>
+      <div className="chart-wrap"><ResponsiveContainer width="100%" height={320}><BarChart data={rows}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="candidateName" /><YAxis allowDecimals={false} /><Tooltip /><Bar dataKey="votes" fill="#138a83" radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer></div>
+      <div className="result-list">{rows.map((row) => {
+        const percentage = Math.max(0, Math.min(100, Number(row.percentage) || 0))
+        return <div className="result-row" key={row.candidateId}>
+          <div className="result-row-heading"><span>{row.candidateName}</span><strong>{row.votes} votes <em>{percentage.toFixed(1)}%</em></strong></div>
+          <div className="result-track" role="progressbar" aria-label={`${row.candidateName} vote share`} aria-valuenow={percentage} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${percentage}%` }} /></div>
+        </div>
+      })}</div>
+    </> : <div className="empty-state">No votes have been cast.</div>}
+  </section>
 }

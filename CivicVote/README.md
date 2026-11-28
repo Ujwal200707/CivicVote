@@ -79,6 +79,11 @@ npm run dev
 
 Visit `http://localhost:5173`. The Vite proxy sends `/api` requests through the gateway at port 8080. To use another gateway, set `VITE_API_BASE_URL` in `.env`.
 
+## Deploy on Railway
+
+Railway Docker build files and deployment steps are in
+[deploy/railway/README.md](deploy/railway/README.md).
+
 ## Typical workflow
 
 1. On the sign-in page choose **Administrator** and sign in with the configured admin account. The default local development account is `admin` / `ChangeMe-Admin-123!` unless `ADMIN_USERNAME` / `ADMIN_PASSWORD` were overridden. Set a private password before use outside a local demo.

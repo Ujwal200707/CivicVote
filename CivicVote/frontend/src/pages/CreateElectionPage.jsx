@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Vote } from 'lucide-react'
 import Notice from '../components/Notice'
 import { electionApi } from '../services/api'
 import { errorMessage } from '../utils/format'
@@ -59,5 +60,18 @@ export default function CreateElectionPage() {
     setForm({ ...form, startsAt: value, endsAt: nextEnd })
   }
 
-  return <><div className="page-heading"><div><span className="eyebrow">ADMINISTRATION</span><h1>Create an election</h1><p>Set up a transparent election for your community.</p></div></div><form className="form-card" onSubmit={submit}><Notice>{error}</Notice><label>Election title<input required maxLength="160" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></label><label>Description<textarea rows="4" maxLength="2000" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label><div className="form-row"><label>Starts at<input required type="datetime-local" min={minStart} value={form.startsAt} onChange={(e) => updateStart(e.target.value)} /></label><label>Ends at<input required type="datetime-local" min={form.startsAt || minStart} value={form.endsAt} onChange={(e) => setForm({ ...form, endsAt: e.target.value })} /></label></div><button className="button primary" disabled={busy}>{busy ? 'Creating…' : 'Create election'}</button></form></>
+  return <div className="create-election-page">
+    <div className="page-heading"><div><span className="eyebrow">ADMINISTRATION</span><h1>Create an election</h1><p>Set up a transparent election for your community.</p></div></div>
+    <form className="form-card create-election-form" onSubmit={submit}>
+      <div className="create-election-card-heading">
+        <span className="create-election-icon"><Vote size={20} /></span>
+        <div><h2>Election details</h2><p>Set the schedule and information voters will see.</p></div>
+      </div>
+      <Notice>{error}</Notice>
+      <label>Election title<input required maxLength="160" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></label>
+      <label>Description<textarea rows="4" maxLength="2000" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
+      <div className="form-row"><label>Starts at<input required type="datetime-local" min={minStart} value={form.startsAt} onChange={(e) => updateStart(e.target.value)} /></label><label>Ends at<input required type="datetime-local" min={form.startsAt || minStart} value={form.endsAt} onChange={(e) => setForm({ ...form, endsAt: e.target.value })} /></label></div>
+      <button className="button primary" disabled={busy}>{busy ? 'Creating…' : 'Create election'}</button>
+    </form>
+  </div>
 }

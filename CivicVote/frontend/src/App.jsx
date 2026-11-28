@@ -9,6 +9,7 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'))
 const AdminElectionsPage = lazy(() => import('./pages/AdminElectionsPage'))
 const ElectionsPage = lazy(() => import('./pages/ElectionsPage'))
+const CastVotePage = lazy(() => import('./pages/CastVotePage'))
 const ElectionDetailsPage = lazy(() => import('./pages/ElectionDetailsPage'))
 const CreateElectionPage = lazy(() => import('./pages/CreateElectionPage'))
 const ResultsPage = lazy(() => import('./pages/ResultsPage'))
@@ -20,5 +21,5 @@ function RoleDashboard() {
   return user?.role === 'ADMIN' ? <AdminDashboardPage /> : <DashboardPage />
 }
 export default function App() {
-  return <Suspense fallback={<Loading />}><Routes><Route path="/login" element={<LoginPage />} /><Route path="/denied" element={<AccessDeniedPage />} /><Route element={<ProtectedRoute />}><Route element={<AppLayout />}><Route index element={<RoleDashboard />} /><Route path="/elections" element={<ElectionsPage />} /><Route path="/elections/:id" element={<ElectionDetailsPage />} /><Route path="/results" element={<ResultsPage />} /><Route element={<ProtectedRoute role="VOTER" />}><Route path="/vote" element={<ElectionsPage />} /><Route path="/status" element={<StatusPage />} /></Route><Route element={<ProtectedRoute role="ADMIN" />}><Route path="/admin" element={<AdminDashboardPage />} /><Route path="/admin/elections" element={<AdminElectionsPage />} /><Route path="/admin/elections/new" element={<CreateElectionPage />} /></Route></Route></Route><Route path="*" element={<NotFoundPage />} /></Routes></Suspense>
+  return <Suspense fallback={<Loading />}><Routes><Route path="/login" element={<LoginPage />} /><Route path="/denied" element={<AccessDeniedPage />} /><Route element={<ProtectedRoute />}><Route element={<AppLayout />}><Route index element={<RoleDashboard />} /><Route path="/elections" element={<ElectionsPage />} /><Route path="/elections/:id" element={<ElectionDetailsPage />} /><Route path="/results" element={<ResultsPage />} /><Route element={<ProtectedRoute role="VOTER" />}><Route path="/vote" element={<CastVotePage />} /><Route path="/status" element={<StatusPage />} /></Route><Route element={<ProtectedRoute role="ADMIN" />}><Route path="/admin" element={<AdminDashboardPage />} /><Route path="/admin/elections" element={<AdminElectionsPage />} /><Route path="/admin/elections/new" element={<CreateElectionPage />} /></Route></Route></Route><Route path="*" element={<NotFoundPage />} /></Routes></Suspense>
 }
